@@ -77,6 +77,9 @@ public class DynamicProgramAlgo {
 
     public String decode() {
       int solved = solve();
+      if(solved == -2) {
+        return "Cannot reach the wanted number of points.";
+      }
       for (int i = 0; i < assignmentSize; i++) {
         for (int j = 0; j < goal; j++) {
           //TODO delete these and the printing of the matrix
