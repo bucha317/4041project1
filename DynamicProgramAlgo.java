@@ -77,14 +77,23 @@ public class DynamicProgramAlgo {
 
     public String decode() {
       int solved = solve();
+      printExtraInfo(true);
       if(solved == -2) {
         return "Cannot reach the wanted number of points.";
       }
-      for (int i = 0; i < assignmentSize; i++) {
-        for (int j = 0; j < goal; j++) {
-          //TODO delete these and the printing of the matrix
-          if(subProblemMatrix[i][j] == -1 || subProblemMatrix[i][j] == -2) {
-            subProblemMatrix[i][j] = 0;
+      return "Choose these assignments: " +
+          decodeHelper(goal, solved, assignmentSize-1) +
+          ".";
+    }
+
+    private void printExtraInfo(boolean replacePlaceholdersWithZero) {
+      //TODO delete this later
+      if(replacePlaceholdersWithZero) {
+        for (int i = 0; i < assignmentSize; i++) {
+          for (int j = 0; j < goal; j++) {
+            if(subProblemMatrix[i][j] == -1 || subProblemMatrix[i][j] == -2) {
+              subProblemMatrix[i][j] = 0;
+            }
           }
         }
       }
@@ -93,9 +102,6 @@ public class DynamicProgramAlgo {
         Assignment curAssignment = reversed.get(i);
         System.out.println(Arrays.toString(subProblemMatrix[i]) + "\t"+ curAssignment);
       }
-      return "Choose these assignments: " +
-          decodeHelper(goal, solved, assignmentSize-1) +
-          ".";
     }
 
     private String decodeHelper(int points, int time, int assignmentNum) {
