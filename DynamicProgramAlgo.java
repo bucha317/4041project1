@@ -6,7 +6,6 @@ public class DynamicProgramAlgo {
     private int goal;
     private List<Assignment> assignments = new ArrayList<>();
     private int[][] subProblemMatrix;
-    private int[][] pointMatrix;
     private int assignmentSize;
 
     public static void main(String[] args) {
@@ -33,42 +32,38 @@ public class DynamicProgramAlgo {
         this.assignments = assignments;
         assignmentSize = assignments.size();
         subProblemMatrix = new int[assignmentSize][goal];
-        pointMatrix = new int[assignmentSize][goal];
         for (int i = 0; i < assignmentSize; i++) {
           Arrays.fill(subProblemMatrix[i], -1);
         }
     }
 
-    public int[] solve() {
+    public int solve() {
       return solve(goal, assignments);
     }
 
-    private int[] solve(int goal, List<Assignment> assignments) {
+    private int solve(int goal, List<Assignment> assignments) {
       int curAssignmentNum = assignments.size()-1;
       if(curAssignmentNum < 0) {
-        return new int[] {-2, -1}; //did not reach goal
+        return -2; //did not reach goal
       }
       Assignment curChoice = assignments.getFirst();
       if(goal <= 0) { //reached goal or finished assignments
-        return new int[] {0, 0};
+        return 0;
       }
       if(subProblemMatrix[curAssignmentNum][goal-1] != -1) { //if previously solved
-        return new int[] {subProblemMatrix[curAssignmentNum][goal-1], pointMatrix[curAssignmentNum][goal-1]};
+        return subProblemMatrix[curAssignmentNum][goal-1];
       }
-      int[] use = solve(goal - curChoice.getPoints(), assignments.subList(1,assignments.size()));
-      int[] doNotUse = solve(goal, assignments.subList(1,assignments.size()));
+      int use = solve(goal - curChoice.getPoints(), assignments.subList(1,assignments.size()));
+      int doNotUse = solve(goal, assignments.subList(1,assignments.size()));
       int time;
       int points;
-      if (chooseUse(use[0], doNotUse[0])) {
-        time = use[0] + curChoice.getTime();
-        points = use[1] + curChoice.getPoints();
+      if (chooseUse(use, doNotUse)) {
+        time = use + curChoice.getTime();
       } else {
-        time = doNotUse[0];
-        points = doNotUse[1];
+        time = doNotUse;
       }
       subProblemMatrix[curAssignmentNum][goal-1] = time;
-      pointMatrix[curAssignmentNum][goal-1] = points;
-      return new int[] {time, points};
+      return time;
     }
 
     private boolean chooseUse(int use, int doNotUse) {
@@ -82,7 +77,7 @@ public class DynamicProgramAlgo {
     }
 
   public String decode() {
-      int[] solved = solve();
+      int solved = solve();
       for (int i = 0; i < assignmentSize; i++) {
         for (int j = 0; j < goal; j++) {
           //TODO delete these
@@ -96,14 +91,8 @@ public class DynamicProgramAlgo {
         Assignment curAssignment = reversed.get(i);
         System.out.println(Arrays.toString(subProblemMatrix[i]) + "\t"+ curAssignment);
       }
-      System.out.println();
-      for (int i = 0; i < reversed.size(); i++) {
-        Assignment curAssignment = reversed.get(i);
-        System.out.println(Arrays.toString(pointMatrix[i]) + "\t"+ curAssignment);
-      }
-      int pointOvershoot = solved[1];
       return "Choose these assignments: " +
-          decodeHelper(goal, solved[0], assignmentSize-1) +
+          decodeHelper(goal, solved, assignmentSize-1) +
           ".";
   }
 
