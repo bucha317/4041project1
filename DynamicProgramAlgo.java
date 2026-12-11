@@ -9,32 +9,32 @@ public class DynamicProgramAlgo {
     private int assignmentSize;
 
     public static void main(String[] args) {
-        List<Assignment> assignments = new ArrayList<>();
-        int goal = 6;
-        //TODO add read from file to add to assignment list in new class
-        Assignment a = new Assignment("a", 1, 1);
-        Assignment b = new Assignment("b", 2, 1);
-        Assignment c = new Assignment("c", 3, 1);
-        Assignment d = new Assignment("d", 6, 1);
-        Assignment e = new Assignment("e", 30, 1);
-        assignments.add(a);
-        assignments.add(b);
-        assignments.add(c);
-        assignments.add(d);
-        assignments.add(e);
-        DynamicProgramAlgo algo = new DynamicProgramAlgo(goal, assignments);
-        System.out.println(algo.decode());
+      List<Assignment> assignments = new ArrayList<>();
+      int goal = 6;
+      //TODO add read from file to add to assignment list in new class
+      Assignment a = new Assignment("a", 1, 1);
+      Assignment b = new Assignment("b", 2, 1);
+      Assignment c = new Assignment("c", 3, 1);
+      Assignment d = new Assignment("d", 6, 1);
+      Assignment e = new Assignment("e", 30, 1);
+      assignments.add(a);
+      assignments.add(b);
+      assignments.add(c);
+      assignments.add(d);
+      assignments.add(e);
+      DynamicProgramAlgo algo = new DynamicProgramAlgo(goal, assignments);
+      System.out.println(algo.decode());
     }
 
 
     public DynamicProgramAlgo(int goal, List<Assignment> assignments) {
-        this.goal = goal;
-        this.assignments = assignments;
-        assignmentSize = assignments.size();
-        subProblemMatrix = new int[assignmentSize][goal];
-        for (int i = 0; i < assignmentSize; i++) {
-          Arrays.fill(subProblemMatrix[i], -1);
-        }
+      this.goal = goal;
+      this.assignments = assignments;
+      assignmentSize = assignments.size();
+      subProblemMatrix = new int[assignmentSize][goal];
+      for (int i = 0; i < assignmentSize; i++) {
+        Arrays.fill(subProblemMatrix[i], -1);
+      }
     }
 
     public int solve() {
@@ -73,9 +73,9 @@ public class DynamicProgramAlgo {
       } else {
         return use < doNotUse;
       }
-    }
+      }
 
-  public String decode() {
+    public String decode() {
       int solved = solve();
       for (int i = 0; i < assignmentSize; i++) {
         for (int j = 0; j < goal; j++) {
@@ -93,9 +93,9 @@ public class DynamicProgramAlgo {
       return "Choose these assignments: " +
           decodeHelper(goal, solved, assignmentSize-1) +
           ".";
-  }
+    }
 
-  private String decodeHelper(int points, int time, int assignmentNum) {
+    private String decodeHelper(int points, int time, int assignmentNum) {
       if(assignmentNum >= 0) {
         Assignment curAssignment = assignments.get(assignmentSize - assignmentNum -1);
         int curPoints = curAssignment.getPoints();
@@ -116,6 +116,6 @@ public class DynamicProgramAlgo {
         }
       }
       return "";
-  }
+    }
 
 }
