@@ -13,7 +13,7 @@ public class DynamicProgramAlgo {
         List<Assignment> assignments = new ArrayList<>();
         int goal = 5;
         //TODO add read from file to add to assignment list in new class
-        Assignment a = new Assignment("a", 1, 3);
+        Assignment a = new Assignment("a", 1, 2);
         Assignment b = new Assignment("b", 2, 1);
         Assignment c = new Assignment("c", 3, 3);
         Assignment d = new Assignment("d", 6, 4);
@@ -57,19 +57,24 @@ public class DynamicProgramAlgo {
       Assignment curChoice = assignments.getFirst();
       int use = solve(goal - curChoice.getPoints(), assignments.subList(1,assignments.size()));
       int doNotUse = solve(goal, assignments.subList(1,assignments.size()));
-      int chosen = choose(use,curChoice.getTime(), doNotUse);
-      subProblemMatrix[curAssignment][goal-1] = chosen;
-      pointMatrix[curAssignment][goal-1] = 1;
-      return chosen;
+      int time;
+      if (chooseUse(use, doNotUse)) {
+        time = use + curChoice.getTime();
+      } else {
+        time = doNotUse;
+      }
+      subProblemMatrix[curAssignment][goal-1] = time;
+//      pointMatrix[curAssignment][goal-1] = 1;
+      return time;
     }
 
-    private int choose(int use, int points, int doNotUse) {
-      if(use == -2) {
-        return doNotUse; //-2 represents not finishing
+    private boolean chooseUse(int use, int doNotUse) {
+      if (use == -2) { //-2 represents not finishing
+        return false;
       } else if (doNotUse == -2) {
-        return use + points;
+        return true;
       } else {
-        return Math.min(use + points, doNotUse);
+        return use < doNotUse;
       }
     }
 
