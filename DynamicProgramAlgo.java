@@ -10,13 +10,13 @@ public class DynamicProgramAlgo {
 
     public static void main(String[] args) {
         List<Assignment> assignments = new ArrayList<>();
-        int goal = 5;
+        int goal = 6;
         //TODO add read from file to add to assignment list in new class
-        Assignment a = new Assignment("a", 1, 3);
+        Assignment a = new Assignment("a", 1, 1);
         Assignment b = new Assignment("b", 2, 1);
-        Assignment c = new Assignment("c", 3, 3);
-        Assignment d = new Assignment("d", 6, 4);
-        Assignment e = new Assignment("e", 30, 2);
+        Assignment c = new Assignment("c", 3, 1);
+        Assignment d = new Assignment("d", 6, 1);
+        Assignment e = new Assignment("e", 30, 1);
         assignments.add(a);
         assignments.add(b);
         assignments.add(c);
@@ -56,7 +56,6 @@ public class DynamicProgramAlgo {
       int use = solve(goal - curChoice.getPoints(), assignments.subList(1,assignments.size()));
       int doNotUse = solve(goal, assignments.subList(1,assignments.size()));
       int time;
-      int points;
       if (chooseUse(use, doNotUse)) {
         time = use + curChoice.getTime();
       } else {
@@ -80,7 +79,7 @@ public class DynamicProgramAlgo {
       int solved = solve();
       for (int i = 0; i < assignmentSize; i++) {
         for (int j = 0; j < goal; j++) {
-          //TODO delete these
+          //TODO delete these and the printing of the matrix
           if(subProblemMatrix[i][j] == -1 || subProblemMatrix[i][j] == -2) {
             subProblemMatrix[i][j] = 0;
           }
