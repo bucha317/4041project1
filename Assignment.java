@@ -4,6 +4,13 @@ public class Assignment {
     private int points;
     private String name;
 
+  /**
+   * Assignment constructor.
+   *
+   * @param name name of assignment.
+   * @param time time used to complete assignment.
+   * @param points number of points assignment is worth.
+   */
     public Assignment(String name, int time, int points) {
         if (time <= 0) {
             time = 1;
