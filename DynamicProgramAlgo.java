@@ -37,7 +37,7 @@ public class DynamicProgramAlgo {
     for (int i = 0; i < assignmentSize; i++) {
       Arrays.fill(subProblemMatrix[i], -1);
     }
-    printInfo = true;
+    printInfo = false;
   }
 
   /**
@@ -48,13 +48,13 @@ public class DynamicProgramAlgo {
    */
   public String decode() {
     int solved = solve();
-    System.out.println(solved);
     if (printInfo) {
       printExtraInfo();
     }
     if (solved == -2) {
       return "Cannot reach the wanted number of points.";
     }
+    System.out.println("You can reach the goal in : " + solved + " minutes.");
     return "Choose these assignments: " +
         decodeHelper(goal, solved, assignmentSize - 1) +
         ".";

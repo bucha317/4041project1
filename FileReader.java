@@ -15,7 +15,7 @@ public class FileReader {
     String line;
     if (scanner.hasNextLine()) {
       line = scanner.nextLine();
-      String[] chunks = line.split(":");
+      String[] chunks = line.split(",");
       if (chunks[0].equals("GOAL")) {
         goal = Integer.parseInt(chunks[1].trim());
       }
@@ -23,8 +23,12 @@ public class FileReader {
     while (scanner.hasNextLine()) {
       line = scanner.nextLine();
       String[] chunks = line.split(",");
-      assignments.add(new Assignment(chunks[0],
-          Integer.parseInt(chunks[1].trim()), Integer.parseInt(chunks[2].trim())));
+      try {
+        assignments.add(new Assignment(chunks[0],
+            Integer.parseInt(chunks[1].trim()), Integer.parseInt(chunks[2].trim())));
+      } catch (NumberFormatException _) {
+        ;
+      }
     }
   }
 
