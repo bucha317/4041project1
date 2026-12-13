@@ -12,10 +12,10 @@ public class DynamicProgramAlgo {
   public static void main(String[] args) {
     try { //TODO move this to FileReader
       FileReader fileReader = new FileReader("InputFile");
-//      List<Assignment> assignments = fileReader.getAssignments();
-//      int goal = fileReader.getGoal();
-      int goal = 5;
-      List<Assignment> assignments = makeAssignments();
+      List<Assignment> assignments = fileReader.getAssignments();
+      int goal = fileReader.getGoal();
+//      int goal = 3;
+//      List<Assignment> assignments = makeAssignments();
       DynamicProgramAlgo algo = new DynamicProgramAlgo(goal, assignments);
       System.out.println(algo.decode());
     } catch (FileNotFoundException e) {
@@ -68,7 +68,7 @@ public class DynamicProgramAlgo {
    */
   private String decodeHelper(int points, int time, int assignmentNum) {
     if(assignmentNum >= 0) {
-      Assignment curAssignment = assignments.get(assignmentSize - assignmentNum -1);
+      Assignment curAssignment = assignments.get(assignmentNum);
       int curPoints = curAssignment.getPoints();
       int curTime = curAssignment.getTime();
       if (curTime == time && curPoints >= points) {
