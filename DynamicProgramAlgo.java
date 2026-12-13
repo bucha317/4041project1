@@ -4,11 +4,11 @@ import java.util.Arrays;
 import java.util.List;
 
 public class DynamicProgramAlgo {
-    private int goal;
-    private List<Assignment> assignments = new ArrayList<>();
-    private int[][] subProblemMatrix;
-    private int assignmentSize;
-    public boolean printInfo = false;
+  private int goal;
+  private List<Assignment> assignments = new ArrayList<>();
+  private int[][] subProblemMatrix;
+  private int assignmentSize;
+  public boolean printInfo = false;
 
   public static void main(String[] args) {
     try { //TODO move this to FileReader
@@ -26,19 +26,19 @@ public class DynamicProgramAlgo {
   /**
    * Constructor for algorithm.
    *
-   * @param goal amount of points wanted.
+   * @param goal        amount of points wanted.
    * @param assignments list of possible assignments.
    */
   public DynamicProgramAlgo(int goal, List<Assignment> assignments) {
-      this.goal = goal;
-      this.assignments = assignments;
-      assignmentSize = assignments.size();
-      subProblemMatrix = new int[assignmentSize][goal];
-      for (int i = 0; i < assignmentSize; i++) {
-        Arrays.fill(subProblemMatrix[i], -1);
-      }
-      printInfo = true;
+    this.goal = goal;
+    this.assignments = assignments;
+    assignmentSize = assignments.size();
+    subProblemMatrix = new int[assignmentSize][goal];
+    for (int i = 0; i < assignmentSize; i++) {
+      Arrays.fill(subProblemMatrix[i], -1);
     }
+    printInfo = true;
+  }
 
   /**
    * Solves then decodes the subproblem matrix to figure out the best assignments.
@@ -49,48 +49,47 @@ public class DynamicProgramAlgo {
   public String decode() {
     int solved = solve();
     System.out.println(solved);
-    if(printInfo) {
+    if (printInfo) {
       printExtraInfo();
     }
-    if(solved == -2) {
+    if (solved == -2) {
       return "Cannot reach the wanted number of points.";
     }
     return "Choose these assignments: " +
-        decodeHelper(goal, solved, assignmentSize-1) +
+        decodeHelper(goal, solved, assignmentSize - 1) +
         ".";
   }
 
   /**
    * Recursively does the bulk of the work of the decode method.
    *
-   * @param points the amount of points the best path has at this point.
-   * @param time the amount of time the best path has at this point.
+   * @param points        the amount of points the best path has at this point.
+   * @param time          the amount of time the best path has at this point.
    * @param assignmentNum which assignment to check, starting at the back.
    * @return a string with the name of the used assignments separated by commas.
    */
   private String decodeHelper(int points, int time, int assignmentNum) {
-    if(assignmentNum >= 0) {
+    if (assignmentNum >= 0) {
       Assignment curAssignment = assignments.get(assignmentNum);
       int curPoints = curAssignment.getPoints();
       int curTime = curAssignment.getTime();
       if (curTime == time && curPoints >= points) {
         return curAssignment.getName(); //Found best path
       }
-      if(assignmentNum == 0) {
+      if (assignmentNum == 0) {
         return "";
       }
-      if(curPoints >= points) {
+      if (curPoints >= points) {
         //Already checked that this isn't the last one to pick, and if worth more than needed it would be,
         //so we don't pick it. Also avoids out of bounds error.
-        return decodeHelper(points, time, assignmentNum-1);
+        return decodeHelper(points, time, assignmentNum - 1);
       }
-      int subProb = subProblemMatrix[assignmentNum-1][points-curPoints-1];
+      int subProb = subProblemMatrix[assignmentNum - 1][points - curPoints - 1];
       if (subProb == time - curTime) {
         return curAssignment.getName() + ", " +
-            decodeHelper(points - curPoints, time - curTime, assignmentNum-1);
-      }
-      else {
-        return decodeHelper(points, time, assignmentNum-1);
+            decodeHelper(points - curPoints, time - curTime, assignmentNum - 1);
+      } else {
+        return decodeHelper(points, time, assignmentNum - 1);
       }
     }
     return "";
@@ -109,48 +108,48 @@ public class DynamicProgramAlgo {
         solve(j, i);
       }
     }
-    return subProblemMatrix[assignmentSize-1][goal-1];
+    return subProblemMatrix[assignmentSize - 1][goal - 1];
   }
 
   /**
    * Solves amount of time needed to reach goal in given state.
    *
-   * @param neededPoints points still needed to reach goal.
+   * @param neededPoints     points still needed to reach goal.
    * @param curAssignmentNum the index of current assignment (number of assignments after this one)
    * @return time used to reach goal from this state.
    */
   private int solve(int neededPoints, int curAssignmentNum) {
-    if(neededPoints <= 0) { //reached goal or finished assignments
+    if (neededPoints <= 0) { //reached goal or finished assignments
       return 0;
     }
-    if(curAssignmentNum < 0) {
+    if (curAssignmentNum < 0) {
       return -2; //did not reach goal, but in a check
     }
     Assignment curChoice = assignments.get(curAssignmentNum);
-    if(curAssignmentNum == 0 && neededPoints > curChoice.getPoints()) {
-      subProblemMatrix[curAssignmentNum][neededPoints-1] = -2;
+    if (curAssignmentNum == 0 && neededPoints > curChoice.getPoints()) {
+      subProblemMatrix[curAssignmentNum][neededPoints - 1] = -2;
       return -2; //Cannot reach goal
     }
 
-    if(subProblemMatrix[curAssignmentNum][neededPoints-1] != -1) { //if previously solved
-      return subProblemMatrix[curAssignmentNum][neededPoints-1];
+    if (subProblemMatrix[curAssignmentNum][neededPoints - 1] != -1) { //if previously solved
+      return subProblemMatrix[curAssignmentNum][neededPoints - 1];
     }
-    int use = solve(neededPoints - curChoice.getPoints(), curAssignmentNum-1); //Essentially just array access with bound checks in normal state.
-    int doNotUse = solve(neededPoints, curAssignmentNum-1); //Essentially just array access with bound checks in normal state.
+    int use = solve(neededPoints - curChoice.getPoints(), curAssignmentNum - 1); //Essentially just array access with bound checks in normal state.
+    int doNotUse = solve(neededPoints, curAssignmentNum - 1); //Essentially just array access with bound checks in normal state.
     int time;
     if (chooseUse(use, doNotUse, curChoice.getTime())) {
       time = use + curChoice.getTime();
     } else {
       time = doNotUse;
     }
-    subProblemMatrix[curAssignmentNum][neededPoints-1] = time;
+    subProblemMatrix[curAssignmentNum][neededPoints - 1] = time;
     return time;
   }
 
   /**
    * Chooses which path to use.
    *
-   * @param use the path using the current assignment
+   * @param use      the path using the current assignment
    * @param doNotUse the path not using the current assignment
    * @return true if using the current assignment is better than skipping, false otherwise.
    */
@@ -172,7 +171,7 @@ public class DynamicProgramAlgo {
     List<Assignment> reversed = assignments.reversed();
     for (int i = 0; i < reversed.size(); i++) {
       Assignment curAssignment = reversed.get(i);
-      System.out.println(Arrays.toString(subProblemMatrix[i]) + "\t"+ curAssignment);
+      System.out.println(Arrays.toString(subProblemMatrix[i]) + "\t" + curAssignment);
     }
   }
 

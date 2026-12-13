@@ -13,18 +13,18 @@ public class FileReader {
   FileReader(String fileName) throws FileNotFoundException {
     Scanner scanner = new Scanner(new File(fileName));
     String line;
-    if(scanner.hasNextLine()) {
+    if (scanner.hasNextLine()) {
       line = scanner.nextLine();
       String[] chunks = line.split(":");
-      if(chunks[0].equals("GOAL")) {
+      if (chunks[0].equals("GOAL")) {
         goal = Integer.parseInt(chunks[1].trim());
       }
     }
-    while( scanner.hasNextLine()) {
+    while (scanner.hasNextLine()) {
       line = scanner.nextLine();
       String[] chunks = line.split(",");
       assignments.add(new Assignment(chunks[0],
-          Integer.parseInt(chunks[1].trim()),  Integer.parseInt(chunks[2].trim())));
+          Integer.parseInt(chunks[1].trim()), Integer.parseInt(chunks[2].trim())));
     }
   }
 
