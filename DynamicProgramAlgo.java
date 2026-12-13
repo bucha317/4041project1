@@ -1,3 +1,4 @@
+import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -8,24 +9,18 @@ public class DynamicProgramAlgo {
     private int[][] subProblemMatrix;
     private int assignmentSize;
 
-    //TODO add javadocs
-
   public static void main(String[] args) {
-    List<Assignment> assignments = new ArrayList<>();
-    int goal = 6;
-    //TODO add read from file to add to assignment list in new class
-    Assignment a = new Assignment("a", 1, 1);
-    Assignment b = new Assignment("b", 2, 1);
-    Assignment c = new Assignment("c", 3, 1);
-    Assignment d = new Assignment("d", 6, 1);
-    Assignment e = new Assignment("e", 30, 1);
-    assignments.add(a);
-    assignments.add(b);
-    assignments.add(c);
-    assignments.add(d);
-    assignments.add(e);
-    DynamicProgramAlgo algo = new DynamicProgramAlgo(goal, assignments);
-    System.out.println(algo.decode());
+    try { //TODO move this to FileReader
+      FileReader fileReader = new FileReader("InputFile");
+//      List<Assignment> assignments = //fileReader.getAssignments();
+//      int goal = fileReader.getGoal();
+      int goal = 5;
+      List<Assignment> assignments = makeAssignments();
+      DynamicProgramAlgo algo = new DynamicProgramAlgo(goal, assignments);
+      System.out.println(algo.decode());
+    } catch (FileNotFoundException e) {
+      System.out.println("File containing assignments not found.");
+    }
   }
 
 
@@ -96,6 +91,21 @@ public class DynamicProgramAlgo {
     }
   }
 
+  private static List<Assignment> makeAssignments() {
+    List<Assignment> assignments = new ArrayList<>();
+    Assignment a = new Assignment("a", 1, 2);
+    Assignment b = new Assignment("b", 2, 1);
+    Assignment c = new Assignment("c", 3, 3);
+    Assignment d = new Assignment("d", 6, 4);
+    Assignment e = new Assignment("e", 30, 2);
+    assignments.add(a);
+    assignments.add(b);
+    assignments.add(c);
+    assignments.add(d);
+    assignments.add(e);
+    return assignments;
+  }
+
   private void printExtraInfo(boolean replacePlaceholdersWithZero) {
     //TODO delete this later
     if(replacePlaceholdersWithZero) {
@@ -122,7 +132,7 @@ public class DynamicProgramAlgo {
    */
   public String decode() {
     int solved = solve();
-    printExtraInfo(true);
+    printExtraInfo(false);
     if(solved == -2) {
       return "Cannot reach the wanted number of points.";
     }
