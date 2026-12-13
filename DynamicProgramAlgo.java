@@ -12,9 +12,9 @@ public class DynamicProgramAlgo {
   public static void main(String[] args) {
     try { //TODO move this to FileReader
       FileReader fileReader = new FileReader("InputFile");
-//      List<Assignment> assignments = //fileReader.getAssignments();
+//      List<Assignment> assignments = fileReader.getAssignments();
 //      int goal = fileReader.getGoal();
-      int goal = 5;
+      int goal = 2;
       List<Assignment> assignments = makeAssignments();
       DynamicProgramAlgo algo = new DynamicProgramAlgo(goal, assignments);
       System.out.println(algo.decode());
@@ -48,17 +48,17 @@ public class DynamicProgramAlgo {
    */
   public int solve() {
       return solve(goal, assignments);
-    }
+  }
 
   private int solve(int goal, List<Assignment> assignments) {
     int curAssignmentNum = assignments.size()-1;
-    if(curAssignmentNum < 0) {
-      return -2; //did not reach goal
-    }
-    Assignment curChoice = assignments.getFirst();
     if(goal <= 0) { //reached goal or finished assignments
       return 0;
     }
+    if(curAssignmentNum < 0) { // TODO: I may not be using dynamic programming, may need to change everything.
+      return -2; //did not reach goal
+    }
+    Assignment curChoice = assignments.getFirst();
     if(subProblemMatrix[curAssignmentNum][goal-1] != -1) { //if previously solved
       return subProblemMatrix[curAssignmentNum][goal-1];
     }
@@ -93,16 +93,12 @@ public class DynamicProgramAlgo {
 
   private static List<Assignment> makeAssignments() {
     List<Assignment> assignments = new ArrayList<>();
-    Assignment a = new Assignment("a", 1, 2);
-    Assignment b = new Assignment("b", 2, 1);
-    Assignment c = new Assignment("c", 3, 3);
-    Assignment d = new Assignment("d", 6, 4);
-    Assignment e = new Assignment("e", 30, 2);
+    Assignment a = new Assignment("a", 2, 2);
+    Assignment b = new Assignment("b", 1, 2);
+    Assignment c = new Assignment("c", 3, 2);
     assignments.add(a);
     assignments.add(b);
     assignments.add(c);
-    assignments.add(d);
-    assignments.add(e);
     return assignments;
   }
 
@@ -132,6 +128,7 @@ public class DynamicProgramAlgo {
    */
   public String decode() {
     int solved = solve();
+    System.out.println(solved);
     printExtraInfo(false);
     if(solved == -2) {
       return "Cannot reach the wanted number of points.";
