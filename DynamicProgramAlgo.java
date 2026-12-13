@@ -132,18 +132,18 @@ public class DynamicProgramAlgo {
       return -2; //Cannot reach goal
     }
 
-    if(subProblemMatrix[curAssignmentNum][goal-1] != -1) { //if previously solved
-      return subProblemMatrix[curAssignmentNum][goal-1];
+    if(subProblemMatrix[curAssignmentNum][neededPoints-1] != -1) { //if previously solved
+      return subProblemMatrix[curAssignmentNum][neededPoints-1];
     }
-    int use = solve(goal - curChoice.getPoints(), curAssignmentNum-1); //Essentially just array access with bound checks in normal state.
-    int doNotUse = solve(goal, curAssignmentNum-1); //Essentially just array access with bound checks in normal state.
+    int use = solve(neededPoints - curChoice.getPoints(), curAssignmentNum-1); //Essentially just array access with bound checks in normal state.
+    int doNotUse = solve(neededPoints, curAssignmentNum-1); //Essentially just array access with bound checks in normal state.
     int time;
     if (chooseUse(use, doNotUse, curChoice.getTime())) {
       time = use + curChoice.getTime();
     } else {
       time = doNotUse;
     }
-    subProblemMatrix[curAssignmentNum][goal-1] = time;
+    subProblemMatrix[curAssignmentNum][neededPoints-1] = time;
     return time;
   }
 
