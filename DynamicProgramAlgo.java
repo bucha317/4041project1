@@ -8,14 +8,13 @@ public class DynamicProgramAlgo {
     private List<Assignment> assignments = new ArrayList<>();
     private int[][] subProblemMatrix;
     private int assignmentSize;
+    public boolean printInfo = false;
 
   public static void main(String[] args) {
     try { //TODO move this to FileReader
       FileReader fileReader = new FileReader("InputFile");
       List<Assignment> assignments = fileReader.getAssignments();
       int goal = fileReader.getGoal();
-//      int goal = 3;
-//      List<Assignment> assignments = makeAssignments();
       DynamicProgramAlgo algo = new DynamicProgramAlgo(goal, assignments);
       System.out.println(algo.decode());
     } catch (FileNotFoundException e) {
@@ -38,6 +37,7 @@ public class DynamicProgramAlgo {
       for (int i = 0; i < assignmentSize; i++) {
         Arrays.fill(subProblemMatrix[i], -1);
       }
+      printInfo = true;
     }
 
   /**
@@ -49,7 +49,9 @@ public class DynamicProgramAlgo {
   public String decode() {
     int solved = solve();
     System.out.println(solved);
-    printExtraInfo(false);
+    if(printInfo) {
+      printExtraInfo();
+    }
     if(solved == -2) {
       return "Cannot reach the wanted number of points.";
     }
@@ -110,24 +112,31 @@ public class DynamicProgramAlgo {
     return subProblemMatrix[assignmentSize-1][goal-1];
   }
 
-  private int solve(int goal, int curAssignmentNum) {
-    if(goal <= 0) { //reached goal or finished assignments
+  /**
+   * Solves amount of time needed to reach goal in given state.
+   *
+   * @param neededPoints points still needed to reach goal.
+   * @param curAssignmentNum the index of current assignment (number of assignments after this one)
+   * @return time used to reach goal from this state.
+   */
+  private int solve(int neededPoints, int curAssignmentNum) {
+    if(neededPoints <= 0) { //reached goal or finished assignments
       return 0;
     }
     if(curAssignmentNum < 0) {
       return -2; //did not reach goal, but in a check
     }
     Assignment curChoice = assignments.get(curAssignmentNum);
-    if(curAssignmentNum == 0 && goal > curChoice.getPoints()) {
-      subProblemMatrix[curAssignmentNum][goal-1] = -2;
+    if(curAssignmentNum == 0 && neededPoints > curChoice.getPoints()) {
+      subProblemMatrix[curAssignmentNum][neededPoints-1] = -2;
       return -2; //Cannot reach goal
     }
 
     if(subProblemMatrix[curAssignmentNum][goal-1] != -1) { //if previously solved
       return subProblemMatrix[curAssignmentNum][goal-1];
     }
-    int use = solve(goal - curChoice.getPoints(), curAssignmentNum-1);
-    int doNotUse = solve(goal, curAssignmentNum-1);
+    int use = solve(goal - curChoice.getPoints(), curAssignmentNum-1); //Essentially just array access with bound checks in normal state.
+    int doNotUse = solve(goal, curAssignmentNum-1); //Essentially just array access with bound checks in normal state.
     int time;
     if (chooseUse(use, doNotUse, curChoice.getTime())) {
       time = use + curChoice.getTime();
@@ -155,28 +164,11 @@ public class DynamicProgramAlgo {
     }
   }
 
-  private static List<Assignment> makeAssignments() {
-    List<Assignment> assignments = new ArrayList<>();
-    Assignment a = new Assignment("a", 2, 2);
-    Assignment b = new Assignment("b", 1, 2);
-    Assignment c = new Assignment("c", 3, 2);
-    assignments.add(a);
-    assignments.add(b);
-    assignments.add(c);
-    return assignments;
-  }
 
-  private void printExtraInfo(boolean replacePlaceholdersWithZero) {
-    //TODO delete this later
-    if(replacePlaceholdersWithZero) {
-      for (int i = 0; i < assignmentSize; i++) {
-        for (int j = 0; j < goal; j++) {
-          if(subProblemMatrix[i][j] == -1 || subProblemMatrix[i][j] == -2) {
-            subProblemMatrix[i][j] = 0;
-          }
-        }
-      }
-    }
+  /**
+   * Prints out the subproblem matrix with the assignment corresponding to each row next to it.
+   */
+  private void printExtraInfo() {
     List<Assignment> reversed = assignments.reversed();
     for (int i = 0; i < reversed.size(); i++) {
       Assignment curAssignment = reversed.get(i);
