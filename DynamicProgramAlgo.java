@@ -14,7 +14,7 @@ public class DynamicProgramAlgo {
       FileReader fileReader = new FileReader("InputFile");
 //      List<Assignment> assignments = fileReader.getAssignments();
 //      int goal = fileReader.getGoal();
-      int goal = 3;
+      int goal = 5;
       List<Assignment> assignments = makeAssignments();
       DynamicProgramAlgo algo = new DynamicProgramAlgo(goal, assignments);
       System.out.println(algo.decode());
@@ -59,21 +59,22 @@ public class DynamicProgramAlgo {
       return 0;
     }
     if(curAssignmentNum < 0) {
-      return -2; //did not reach goal
+      return -2; //did not reach goal, but in a check
     }
     Assignment curChoice = assignments.get(curAssignmentNum);
     if(curAssignmentNum == 0 && goal > curChoice.getPoints()) {
-      return -2; //did not reach goal
+      subProblemMatrix[curAssignmentNum][goal-1] = -2;
+      return -2; //Cannot reach goal
     }
 
-      if(subProblemMatrix[curAssignmentNum][goal-1] != -1) { //if previously solved
+    if(subProblemMatrix[curAssignmentNum][goal-1] != -1) { //if previously solved
       return subProblemMatrix[curAssignmentNum][goal-1];
     }
-    int use = solve(goal - curChoice.getPoints(), curAssignmentNum-1) + curChoice.getTime();
+    int use = solve(goal - curChoice.getPoints(), curAssignmentNum-1);
     int doNotUse = solve(goal, curAssignmentNum-1);
     int time;
-    if (chooseUse(use, doNotUse)) {
-      time = use;
+    if (chooseUse(use, doNotUse, curChoice.getTime())) {
+      time = use + curChoice.getTime();
     } else {
       time = doNotUse;
     }
@@ -88,13 +89,13 @@ public class DynamicProgramAlgo {
    * @param doNotUse the path not using the current assignment
    * @return true if using the current assignment is better than skipping, false otherwise.
    */
-  private boolean chooseUse(int use, int doNotUse) {
+  private boolean chooseUse(int use, int doNotUse, int pointsIfUse) {
     if (use == -2) { //-2 represents not finishing
       return false;
     } else if (doNotUse == -2) {
       return true;
     } else {
-      return use < doNotUse;
+      return use + pointsIfUse < doNotUse;
     }
   }
 
