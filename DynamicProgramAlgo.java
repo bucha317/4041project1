@@ -14,7 +14,7 @@ public class DynamicProgramAlgo {
       FileReader fileReader = new FileReader("InputFile");
 //      List<Assignment> assignments = fileReader.getAssignments();
 //      int goal = fileReader.getGoal();
-      int goal = 2;
+      int goal = 3;
       List<Assignment> assignments = makeAssignments();
       DynamicProgramAlgo algo = new DynamicProgramAlgo(goal, assignments);
       System.out.println(algo.decode());
@@ -47,26 +47,33 @@ public class DynamicProgramAlgo {
    * @return amount of time needed.
    */
   public int solve() {
-      return solve(goal, assignments);
+    for (int i = 0; i < assignmentSize; i++) {
+      for (int j = 1; j <= goal; j++) {
+        solve(j, i);
+      }
+    }
+    return solve(goal, assignmentSize-1);
   }
-
-  private int solve(int goal, List<Assignment> assignments) {
-    int curAssignmentNum = assignments.size()-1;
+  private int solve(int goal, int curAssignmentNum) {
     if(goal <= 0) { //reached goal or finished assignments
       return 0;
     }
-    if(curAssignmentNum < 0) { // TODO: I may not be using dynamic programming, may need to change everything.
+    if(curAssignmentNum < 0) {
       return -2; //did not reach goal
     }
-    Assignment curChoice = assignments.getFirst();
-    if(subProblemMatrix[curAssignmentNum][goal-1] != -1) { //if previously solved
+    Assignment curChoice = assignments.get(curAssignmentNum);
+    if(curAssignmentNum == 0 && goal > curChoice.getPoints()) {
+      return -2; //did not reach goal
+    }
+
+      if(subProblemMatrix[curAssignmentNum][goal-1] != -1) { //if previously solved
       return subProblemMatrix[curAssignmentNum][goal-1];
     }
-    int use = solve(goal - curChoice.getPoints(), assignments.subList(1,assignments.size()));
-    int doNotUse = solve(goal, assignments.subList(1,assignments.size()));
+    int use = solve(goal - curChoice.getPoints(), curAssignmentNum-1) + curChoice.getTime();
+    int doNotUse = solve(goal, curAssignmentNum-1);
     int time;
     if (chooseUse(use, doNotUse)) {
-      time = use + curChoice.getTime();
+      time = use;
     } else {
       time = doNotUse;
     }
@@ -152,10 +159,15 @@ public class DynamicProgramAlgo {
       int curPoints = curAssignment.getPoints();
       int curTime = curAssignment.getTime();
       if (curTime == time && curPoints >= points) {
-        return curAssignment.getName(); //Avoids check out of bounds
+        return curAssignment.getName(); //Found best path
       }
       if(assignmentNum == 0) {
         return "";
+      }
+      if(curPoints >= points) {
+        //Already checked that this isn't the last one to pick, and if worth more than needed it would be,
+        //so we don't pick it. Also avoids out of bounds error.
+        return decodeHelper(points, time, assignmentNum-1);
       }
       int subProb = subProblemMatrix[assignmentNum-1][points-curPoints-1];
       if (subProb == time - curTime) {
