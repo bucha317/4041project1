@@ -52,8 +52,9 @@ public class DynamicProgramAlgo {
         solve(j, i);
       }
     }
-    return solve(goal, assignmentSize-1);
+    return subProblemMatrix[assignmentSize-1][goal-1];
   }
+
   private int solve(int goal, int curAssignmentNum) {
     if(goal <= 0) { //reached goal or finished assignments
       return 0;
