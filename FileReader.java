@@ -5,8 +5,6 @@ import java.util.List;
 import java.util.Scanner;
 
 public class FileReader {
-
-  //TODO make this read assignments from a file.
   private int goal;
   private List<Assignment> assignments = new ArrayList<>();
 
